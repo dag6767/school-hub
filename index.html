@@ -120,6 +120,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline
 <section id="settingsView" hidden>
 <div class="card">
 <div class="head"><h2>Настройка звонков</h2></div>
+<div class="card" style="margin-top:12px">
+<h3>Уведомления об уроках</h3>
+<p class="muted">Получай уведомления о начале уроков.</p>
+<button class="btn" onclick="enableNotifications()">
+🔔 Включить уведомления
+</button>
+<p id="notificationStatus" class="muted"></p>
+</div>
 <p class="notice">Уроки для всех классов начинаются по одному расписанию. Изменения применяются сразу и сохраняются на устройстве.</p>
 <div id="timeSettings"></div>
 <div class="actions">
