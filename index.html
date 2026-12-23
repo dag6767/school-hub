@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -55,12 +56,13 @@ h2{font-size:17px;margin:0}
 .tabs button{white-space:nowrap}
 .savehint{font-size:11px;color:#9bd8b0;margin-top:8px}
 .profile-box{display:grid;gap:12px}
-.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#1d3428;color:#a8efbf;font-size:10px;font-weight:800}
-.hero-card{background:radial-gradient(circle at 90% 15%,#4a327b88,transparent 42%),linear-gradient(135deg,#211a36,#11111d);border-color:#49386c}
-.settings-group{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .profile-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d0d18;color:var(--text)}
 .profile-note{font-size:12px;color:var(--muted);line-height:1.5}
+.settings-group{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#1d3428;color:#a8efbf;font-size:10px;font-weight:800}
+.hero-card{background:radial-gradient(circle at 90% 15%,#4a327b88,transparent 42%),linear-gradient(135deg,#211a36,#11111d);border-color:#49386c}
 button:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -119,28 +121,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline
 <section id="settingsView" hidden>
 <div class="card">
 <div class="head"><h2>Настройка звонков</h2></div>
-<div class="card" style="margin-top:12px">
-<h3>Уведомления об уроках</h3>
-<p class="muted">Получай уведомления о начале уроков.</p>
-<button class="btn" onclick="enableNotifications()">
-🔔 Включить уведомления
-</button>
-<p id="notificationStatus" class="muted"></p>
+
+<div class="settings-group">
+<h2>Уведомления об уроках</h2>
+<p class="notice">Напоминания о начале урока работают, пока приложение открыто. Разреши уведомления в браузере.</p>
+<div class="actions">
+<button class="btn primary" id="notifyEnable" onclick="enableNotifications()">🔔 Включить уведомления</button>
+<button class="btn" id="notifyDisable" onclick="disableNotifications()">Выключить</button>
 </div>
+<p class="notice" id="notifyStatus" aria-live="polite">Проверяем уведомления…</p>
+</div>
+
 <p class="notice">Уроки для всех классов начинаются по одному расписанию. Изменения применяются сразу и сохраняются на устройстве.</p>
 <div id="timeSettings"></div>
 <div class="actions">
 <button class="btn primary" onclick="saveTimes()">Сохранить звонки</button>
 <button class="btn" onclick="resetTimes()">Вернуть стандартные</button>
-</div>
-<div class="settings-group">
-<h2>Уведомления об уроках</h2>
-<p class="notice">Напомним о начале урока, пока приложение открыто. Разреши уведомления в настройках браузера.</p>
-<div class="actions">
-<button class="btn primary" id="notifyEnable" onclick="enableNotifications()">Включить уведомления</button>
-<button class="btn" id="notifyDisable" onclick="disableNotifications()">Выключить</button>
-</div>
-<p class="notice" id="notifyStatus" aria-live="polite">Уведомления выключены.</p>
 </div>
 </div>
 </section>
@@ -171,7 +167,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline
 <button class="btn" onclick="importData()">↑ Импорт расписаний</button>
 <button class="btn danger" onclick="resetAll()">Сбросить всё</button>
 </div>
-<p class="notice">Экспорт создаёт резервную копию JSON. Данные в обычном браузере хранятся локально на этом устройстве.</p>
+<p class="notice">Экспорт создаёт резервную копию JSON. Данные в браузере хранятся локально на этом устройстве.</p>
 </div>
 </main>
 
@@ -292,15 +288,14 @@ if(m>=t[0]&&m<t[1])active=i;
 if(next<0&&m<t[0])next=i;
 });
 }
-
 let st=active>=0?"Сейчас урок: "+subjects[active]:next>=0?"Следующий урок: "+subjects[next]:(today===selected?"Уроки закончились":"Выбранный день");
 document.getElementById("statusTitle").textContent=st;
 document.getElementById("statusTime").textContent=active>=0?fmt(ts[active][0])+"–"+fmt(ts[active][1]):next>=0?"Начало в "+fmt(ts[next][0]):"Выбран класс "+klass;
 document.getElementById("statusIcon").textContent=active>=0?"●":"◷";
 document.getElementById("dayAutoLabel").textContent=selected===dayIndex()?"СЕГОДНЯ":"ДРУГОЙ ДЕНЬ";
-
 document.getElementById("dayTitle").textContent=names[selected];
 document.getElementById("count").textContent=subjects.length+" уроков";
+
 document.getElementById("lessons").innerHTML=subjects.map((s,i)=>`<div class="lesson ${i===active?'now':''}"><div class="num">${i+1}</div><div><div class="subject">${esc(s)}</div><div class="time">${fmt(ts[i][0])} – ${fmt(ts[i][1])}</div></div>${i===active?'<span class="tag">СЕЙЧАС</span>':i===next?'<span class="tag">ДАЛЕЕ</span>':''}</div>`).join("");
 
 document.getElementById("weekContent").innerHTML=schedule[klass].map(d=>`<div class="weekday"><b>${d[0]} · ${d[1].length} уроков</b><div class="weekitems">${d[1].map((x,j)=>(j+1)+". "+esc(x)).join("　·　")}</div></div>`).join("");
@@ -321,17 +316,24 @@ document.getElementById("profileName").value=profile.name;
 document.getElementById("profileClass").value=profile.klass;
 }
 render();
+updateNotificationStatus();
 }
 
 function updateNotificationStatus(){
-const el=document.getElementById("notifyStatus"),enable=document.getElementById("notifyEnable"),disable=document.getElementById("notifyDisable");
+const el=document.getElementById("notifyStatus");
+const enable=document.getElementById("notifyEnable");
+const disable=document.getElementById("notifyDisable");
 if(!el)return;
-const supported=("Notification" in window);
-if(!supported){
+
+if(!("Notification" in window)){
 el.textContent="Этот браузер не поддерживает уведомления.";
+if(enable)enable.disabled=true;
+if(disable)disable.disabled=true;
 return;
 }
 if(Notification.permission==="denied"){
+notificationsEnabled=false;
+localStorage.setItem("schoolHubNotificationsV1","off");
 el.textContent="Уведомления запрещены в настройках браузера. Разреши их для этого сайта.";
 }else if(notificationsEnabled&&Notification.permission==="granted"){
 el.textContent="Уведомления включены. Напоминания работают, пока приложение открыто.";
@@ -343,23 +345,39 @@ if(disable)disable.disabled=!notificationsEnabled;
 }
 
 async function enableNotifications(){
+try{
 if(!("Notification" in window)){
 alert("Этот браузер не поддерживает уведомления.");
+updateNotificationStatus();
 return;
 }
-try{
+if(!window.isSecureContext){
+alert("Уведомления доступны только на защищённом HTTPS-сайте.");
+return;
+}
+if(Notification.permission==="denied"){
+alert("Уведомления заблокированы. Разреши их в настройках сайта в браузере.");
+updateNotificationStatus();
+return;
+}
 const permission=await Notification.requestPermission();
 if(permission==="granted"){
 notificationsEnabled=true;
 localStorage.setItem("schoolHubNotificationsV1","on");
 updateNotificationStatus();
+try{
 new Notification("SCHOOL HUB",{body:"Уведомления о начале уроков включены."});
+}catch(e){}
 }else{
+notificationsEnabled=false;
+localStorage.setItem("schoolHubNotificationsV1","off");
 updateNotificationStatus();
-alert("Разреши уведомления для SCHOOL HUB в настройках браузера.");
+alert("Разрешение на уведомления не получено. Проверь настройки сайта в браузере.");
 }
 }catch(e){
-alert("Не удалось включить уведомления в этом браузере.");
+console.error("Ошибка уведомлений:",e);
+alert("Не удалось включить уведомления. Проверь поддержку уведомлений в браузере.");
+updateNotificationStatus();
 }
 }
 
@@ -370,26 +388,6 @@ updateNotificationStatus();
 }
 
 function checkLessonNotifications(){
-async function enableNotifications(){
- if(!("Notification" in window)){
- alert("Этот браузер не поддерживает уведомления");
- return;
-  }
-
-  const permission = await Notification.requestPermission();
-
-  if(permission === "granted"){
-    notificationsEnabled = true;
-    localStorage.setItem("schoolHubNotificationsV1","true");
-
-    const status = document.getElementById("notificationStatus");
-    if(status) status.textContent = "✅ Уведомления включены";
-
-    alert("Уведомления включены!");
-  } else {
-    alert("Разреши уведомления для SCHOOL HUB в настройках браузера.");
-  }
-}
 if(!notificationsEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
 const now=new Date(),idx=(now.getDay()+6)%7;
 if(idx<0||idx>4)return;
@@ -400,7 +398,9 @@ if(minute===t[0]){
 const key=now.toDateString()+"|"+klass+"|"+i;
 if(localStorage.getItem("schoolHubLastNoticeV1")===key)return;
 localStorage.setItem("schoolHubLastNoticeV1",key);
+try{
 new Notification("SCHOOL HUB · Скоро урок",{body:(i+1)+"-й урок: "+subjects[i]+". Начало в "+fmt(t[0])+".",tag:"schoolhub-lesson-"+i});
+}catch(e){console.error(e);}
 }
 });
 }
@@ -428,7 +428,6 @@ schedule[klass][selected][1]=n;
 persist();
 render();
 }
-
 function addLesson(){
 let v=prompt("Название нового урока:");
 if(v&&v.trim()){
@@ -437,7 +436,6 @@ persist();
 render();
 }
 }
-
 function deleteLesson(){
 let a=schedule[klass][selected][1];
 if(!a.length)return;
@@ -459,7 +457,6 @@ bells={start,dur,break1:b1,break2:b2,breakOther:bo};
 persist();
 render();
 }
-
 function resetTimes(){
 bells={...bellDefaults};
 persist("Стандартное время звонков восстановлено");
@@ -474,7 +471,6 @@ a.download="school-hub-backup.json";
 a.click();
 URL.revokeObjectURL(a.href);
 }
-
 function importData(){
 let f=document.createElement("input");
 f.type="file";
@@ -499,7 +495,6 @@ r.readAsText(file);
 };
 f.click();
 }
-
 function resetAll(){
 if(!confirm("Вернуть исходные расписания и стандартные звонки?"))return;
 schedule=JSON.parse(JSON.stringify(defaults));
@@ -531,4 +526,4 @@ navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Ошиб
 }
 </script>
 </body>
-</html> 
+</html>
