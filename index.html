@@ -10,8 +10,12 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
 <title>SCHOOL HUB</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+
 <style>
 :root{color-scheme:dark;--bg:#090912;--panel:#151422;--muted:#9898ad;--purple:#a58aff;--line:#302d43;--text:#f4f1ff;--green:#9be0b2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#30224f 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh}
@@ -59,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 <section id="weekView" hidden><div class="card"><div class="head"><h2>Вся неделя · <span id="weekClass">9А</span></h2></div><div id="weekContent"></div></div></section>
 <section id="settingsView" hidden><div class="card"><div class="head"><h2>Настройка звонков</h2></div>
-<div class="settings-group"><h2>Push-уведомления</h2><p class="notice">Разреши уведомления, чтобы зарегистрировать это устройство. Для фоновой отправки ещё потребуется сервер рассылки.</p>
+<div class="settings-group"><h2>Push-уведомления</h2><p class="notice">Разреши уведомления, чтобы зарегистрировать это устройство. После регистрации расписание и звонки будут синхронизироваться с Firebase. Для фоновой отправки ещё нужен работающий сервер рассылки.</p>
 <div class="actions"><button class="btn primary" id="notifyEnable" onclick="enableNotifications()">🔔 Подключить уведомления</button><button class="btn" id="notifyDisable" onclick="disableNotifications()">Выключить</button></div><p class="notice" id="notifyStatus" aria-live="polite">Проверяем…</p></div>
 <p class="notice">Настройки звонков применяются ко всем классам.</p><div id="timeSettings"></div><div class="actions"><button class="btn primary" onclick="saveTimes()">Сохранить звонки</button><button class="btn" onclick="resetTimes()">Вернуть стандартные</button></div></div></section>
 <section id="profileView" hidden><div class="card"><div class="head"><h2>Личный кабинет</h2></div><div class="profile-box">
@@ -67,8 +71,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <label>Мой класс<select class="profile-input" id="profileClass"><option>9А</option><option>9Б</option><option>9В</option><option>9Г</option></select></label>
 <div class="actions"><button class="btn primary" onclick="saveProfile()">Сохранить профиль</button></div><p class="profile-note" id="profileStatus">Профиль хранится в этом браузере на этом устройстве.</p></div></div></section>
 <div class="card"><div class="grid2"><div class="stat"><span class="muted">Классов</span><b>4</b></div><div class="stat"><span class="muted">Заполнено</span><b id="filled">4 / 4</b></div></div>
-<div class="actions"><button class="btn" onclick="exportData()">↓ Экспорт расписаний</button><button class="btn" onclick="importData()">↑ Импорт расписаний</button><button class="btn danger" onclick="resetAll()">Сбросить всё</button></div><p class="notice">Экспорт создаёт резервную копию JSON. Данные хранятся локально на устройстве.</p></div>
+<div class="actions"><button class="btn" onclick="exportData()">↓ Экспорт расписаний</button><button class="btn" onclick="importData()">↑ Импорт расписаний</button><button class="btn danger" onclick="resetAll()">Сбросить всё</button></div><p class="notice">Экспорт создаёт резервную копию JSON. Данные хранятся локально на устройстве и синхронизируются с Firebase после подключения уведомлений.</p></div>
 </main>
+
 <script>
 const firebaseConfig={
  apiKey:"AIzaSyB1Hv8AlspwSF3W1JGcDsigC1D6YwCyh7c",
@@ -79,88 +84,311 @@ const firebaseConfig={
  appId:"1:465724600909:web:a67b6c205589db854ea204"
 };
 const VAPID_KEY="BDzk8Aw6GBfJB3-cK1uY51AdSbs7mgUmcCtEGumObUSAWijN-QUIo_nUSg8QDjgc0CfGSOVtSZBscn9D-f8HxCQ";
-let messaging=null,swRegistration=null,messagingToken=localStorage.getItem("schoolHubFcmToken")||"";
-try{if(firebase.apps.length===0)firebase.initializeApp(firebaseConfig);messaging=firebase.messaging()}catch(e){console.error("Firebase init:",e)}
+
+let messaging=null,swRegistration=null;
+let messagingToken=localStorage.getItem("schoolHubFcmToken")||"";
+let auth=null,db=null;
+
+try{
+ if(firebase.apps.length===0)firebase.initializeApp(firebaseConfig);
+ messaging=firebase.messaging();
+ auth=firebase.auth();
+ db=firebase.firestore();
+}catch(e){console.error("Firebase init:",e)}
+
 const defaults={
 "9А":[["Понедельник",["Русский язык","Химия","Алгебра","Английский язык","История","Физика"]],["Вторник",["Геометрия","Технология","Русский язык","Физкультура","География","Литература","Родной язык"]],["Среда",["Алгебра","ОБЗР","Физика","Литература","Химия","Английский язык","Информатика"]],["Четверг",["Биология","Алгебра","Физика","Статистика","География","История"]],["Пятница",["Геометрия","Физика","Общество","Физкультура","Русский язык","Биология","Литература"]]],
 "9Б":[["Понедельник",["РОВ","Химия","Русский язык","История","Алгебра","Физика","Английский язык"]],["Вторник",["Русский язык","Физкультура","Технология","Геометрия","География","Физика"]],["Среда",["Английский язык","Алгебра","Литература","Информатика","Физика","Химия","ОБЗР"]],["Четверг",["Алгебра","История","Биология","География","Статистика"]],["Пятница",["Биология","Общество","Русский язык","Физкультура","Литература","Химия"]]],
 "9В":[["Понедельник",["Английский язык","Русский язык","Физика","Алгебра","Химия","История"]],["Вторник",["Русский язык","Геометрия","Физкультура","Технология","Родной язык","Литература","География"]],["Среда",["Химия","Алгебра","Английский язык","Литература","ОБЗР","Физика","Информатика"]],["Четверг",["История","География","Алгебра","Биология","Статистика","Английский язык"]],["Пятница",["Общество","Геометрия","Биология","Русский язык","Физика","Литература","Физкультура"]]],
 "9Г":[["Понедельник",["РОВ","Физика","Русский язык","Иностранный язык","История","Алгебра","Химия"]],["Вторник",["Труд","География","Русский язык","Литература","Геометрия","Физкультура","Родной язык"]],["Среда",["Алгебра","Химия","Литература","Иностранный язык","Информатика","ОБЗР","Физика"]],["Четверг",["Билет в будущее","География","Биология","Алгебра","Иностранный язык","История","Вероятность и статистика"]],["Пятница",["Физика","Геометрия","Физкультура","Обществознание","Русский язык","Литература","Биология"]]]
 };
-const names=["Понедельник","Вторник","Среда","Четверг","Пятница"],short=["ПН","ВТ","СР","ЧТ","ПТ"],classes=["9А","9Б","9В","9Г"];
+
+const names=["Понедельник","Вторник","Среда","Четверг","Пятница"];
+const short=["ПН","ВТ","СР","ЧТ","ПТ"];
+const classes=["9А","9Б","9В","9Г"];
 const bellDefaults={start:"08:00",dur:40,break1:5,break2:10,breakOther:5};
-let schedule=clone(defaults),klass="9А",selected=0,tab="today",profile={name:"",klass:"9А"},bells={...bellDefaults},lastDateKey="";
+
+let schedule=clone(defaults),klass="9А",selected=0,tab="today";
+let profile={name:"",klass:"9А"},bells={...bellDefaults},lastDateKey="";
+
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function validSchedule(x){return x&&classes.every(c=>Array.isArray(x[c])&&x[c].length===5&&x[c].every(d=>Array.isArray(d)&&Array.isArray(d[1])&&d[1].every(s=>typeof s==="string")))}
 function validBells(x){return x&&/^\d\d:\d\d$/.test(x.start)&&Number.isFinite(+x.dur)&&+x.dur>=20&&+x.dur<=90&&["break1","break2","breakOther"].every(k=>Number.isFinite(+x[k])&&+x[k]>=0&&+x[k]<=60)}
-try{const p=JSON.parse(localStorage.getItem("schoolHubProfileV1")||"null");if(p&&typeof p==="object"){profile.name=String(p.name||"").slice(0,30);if(classes.includes(p.klass))profile.klass=p.klass;klass=profile.klass}}catch(e){}
-try{const saved=JSON.parse(localStorage.getItem("schoolHubFullV2")||"null");if(saved&&validSchedule(saved.schedule))schedule=saved.schedule;if(saved&&validBells(saved.bells))bells={...saved.bells}}catch(e){}
-function persist(msg="✓ Изменения сохранены на этом устройстве"){try{localStorage.setItem("schoolHubFullV2",JSON.stringify({schedule,bells}));const e=document.getElementById("savehint");if(e)e.textContent=msg}catch(e){const x=document.getElementById("savehint");if(x)x.textContent="Не удалось сохранить: проверь память браузера"}}
+
+try{
+ const p=JSON.parse(localStorage.getItem("schoolHubProfileV1")||"null");
+ if(p&&typeof p==="object"){
+  profile.name=String(p.name||"").slice(0,30);
+  if(classes.includes(p.klass))profile.klass=p.klass;
+  klass=profile.klass;
+ }
+}catch(e){}
+
+try{
+ const saved=JSON.parse(localStorage.getItem("schoolHubFullV2")||"null");
+ if(saved&&validSchedule(saved.schedule))schedule=saved.schedule;
+ if(saved&&validBells(saved.bells))bells={...saved.bells};
+}catch(e){}
+
+async function syncDeviceData(){
+ if(!auth||!db||!auth.currentUser)return;
+ if(localStorage.getItem("schoolHubNotificationsV1")!=="on")return;
+ try{
+  await db.collection("devices").doc(auth.currentUser.uid).set({
+   uid:auth.currentUser.uid,
+   token:messagingToken||"",
+   className:klass,
+   schedule:schedule,
+   bells:bells,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  const hint=document.getElementById("savehint");
+  if(hint)hint.textContent="✓ Сохранено на устройстве и синхронизировано с Firebase";
+ }catch(e){
+  console.error("Firestore sync:",e);
+  const hint=document.getElementById("savehint");
+  if(hint)hint.textContent="Локально сохранено; синхронизация с Firebase не удалась";
+ }
+}
+
+function persist(msg="✓ Изменения сохранены на этом устройстве"){
+ try{
+  localStorage.setItem("schoolHubFullV2",JSON.stringify({schedule,bells}));
+  const e=document.getElementById("savehint");
+  if(e)e.textContent=msg;
+  syncDeviceData();
+ }catch(e){
+  const x=document.getElementById("savehint");
+  if(x)x.textContent="Не удалось сохранить: проверь память браузера";
+ }
+}
+
 function toMin(s){const [h,m]=s.split(":").map(Number);return h*60+m}
 function fmt(n){return String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
-function times(n){let t=toMin(bells.start),out=[];for(let i=0;i<n;i++){let end=t+Number(bells.dur);out.push([t,end]);t=end+(i===0?+bells.break1:i===1?+bells.break2:+bells.breakOther)}return out}
+function times(n){
+ let t=toMin(bells.start),out=[];
+ for(let i=0;i<n;i++){
+  let end=t+Number(bells.dur);
+  out.push([t,end]);
+  t=end+(i===0?+bells.break1:i===1?+bells.break2:+bells.breakOther);
+ }
+ return out;
+}
 function dayIndex(){const d=(new Date().getDay()+6)%7;return d<5?d:0}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
 function render(){
-document.querySelectorAll(".classbtn").forEach(b=>b.classList.toggle("active",b.dataset.c===klass));
-document.querySelectorAll(".day").forEach((b,i)=>b.classList.toggle("active",i===selected));
-document.getElementById("classLabel").textContent=klass;document.getElementById("weekClass").textContent=klass;
-document.getElementById("filled").textContent=classes.filter(c=>schedule[c].every(d=>d[1].length>0)).length+" / 4";
-const subjects=schedule[klass][selected][1],ts=times(subjects.length),now=new Date(),m=now.getHours()*60+now.getMinutes(),today=(now.getDay()+6)%7;let active=-1,next=-1;
-if(today===selected)ts.forEach((t,i)=>{if(m>=t[0]&&m<t[1])active=i;if(next<0&&m<t[0])next=i});
-document.getElementById("statusTitle").textContent=active>=0?"Сейчас урок: "+subjects[active]:next>=0?"Следующий урок: "+subjects[next]:(today===selected?"Уроки закончились":"Выбранный день");
-document.getElementById("statusTime").textContent=active>=0?fmt(ts[active][0])+"–"+fmt(ts[active][1]):next>=0?"Начало в "+fmt(ts[next][0]):"Выбран класс "+klass;
-document.getElementById("statusIcon").textContent=active>=0?"●":"◷";document.getElementById("dayAutoLabel").textContent=selected===dayIndex()?"СЕГОДНЯ":"ДРУГОЙ ДЕНЬ";
-document.getElementById("dayTitle").textContent=names[selected];document.getElementById("count").textContent=subjects.length+" уроков";
-document.getElementById("lessons").innerHTML=subjects.length?subjects.map((s,i)=>`<div class="lesson ${i===active?'now':''}"><div class="num">${i+1}</div><div><div class="subject">${esc(s)}</div><div class="time">${fmt(ts[i][0])} – ${fmt(ts[i][1])}</div></div>${i===active?'<span class="tag">СЕЙЧАС</span>':i===next?'<span class="tag">ДАЛЕЕ</span>':''}</div>`).join(""):'<div class="empty">На этот день уроков нет</div>';
-document.getElementById("weekContent").innerHTML=schedule[klass].map(d=>`<div class="weekday"><b>${esc(d[0])} · ${d[1].length} уроков</b><div class="weekitems">${d[1].map((x,j)=>(j+1)+". "+esc(x)).join("　·　")||"Нет уроков"}</div></div>`).join("");
-document.getElementById("timeSettings").innerHTML=`<label class="field">Начало первого урока <input id="start" type="time" value="${bells.start}"></label><label class="field">Длительность урока, мин <input id="dur" type="number" min="20" max="90" value="${bells.dur}"></label><label class="field">Перемена после 1-го, мин <input id="b1" type="number" min="0" max="60" value="${bells.break1}"></label><label class="field">После 2-го, мин <input id="b2" type="number" min="0" max="60" value="${bells.break2}"></label><label class="field">Остальные перемены, мин <input id="bo" type="number" min="0" max="60" value="${bells.breakOther}"></label>`;
+ document.querySelectorAll(".classbtn").forEach(b=>b.classList.toggle("active",b.dataset.c===klass));
+ document.querySelectorAll(".day").forEach((b,i)=>b.classList.toggle("active",i===selected));
+ document.getElementById("classLabel").textContent=klass;
+ document.getElementById("weekClass").textContent=klass;
+ document.getElementById("filled").textContent=classes.filter(c=>schedule[c].every(d=>d[1].length>0)).length+" / 4";
+
+ const subjects=schedule[klass][selected][1];
+ const ts=times(subjects.length);
+ const now=new Date(),m=now.getHours()*60+now.getMinutes(),today=(now.getDay()+6)%7;
+ let active=-1,next=-1;
+
+ if(today===selected)ts.forEach((t,i)=>{
+  if(m>=t[0]&&m<t[1])active=i;
+  if(next<0&&m<t[0])next=i;
+ });
+
+ document.getElementById("statusTitle").textContent=active>=0?"Сейчас урок: "+subjects[active]:next>=0?"Следующий урок: "+subjects[next]:(today===selected?"Уроки закончились":"Выбранный день");
+ document.getElementById("statusTime").textContent=active>=0?fmt(ts[active][0])+"–"+fmt(ts[active][1]):next>=0?"Начало в "+fmt(ts[next][0]):"Выбран класс "+klass;
+ document.getElementById("statusIcon").textContent=active>=0?"●":"◷";
+ document.getElementById("dayAutoLabel").textContent=selected===dayIndex()?"СЕГОДНЯ":"ДРУГОЙ ДЕНЬ";
+ document.getElementById("dayTitle").textContent=names[selected];
+ document.getElementById("count").textContent=subjects.length+" уроков";
+
+ document.getElementById("lessons").innerHTML=subjects.length?subjects.map((s,i)=>`<div class="lesson ${i===active?'now':''}"><div class="num">${i+1}</div><div><div class="subject">${esc(s)}</div><div class="time">${fmt(ts[i][0])} – ${fmt(ts[i][1])}</div></div>${i===active?'<span class="tag">СЕЙЧАС</span>':i===next?'<span class="tag">ДАЛЕЕ</span>':''}</div>`).join(""):'<div class="empty">На этот день уроков нет</div>';
+
+ document.getElementById("weekContent").innerHTML=schedule[klass].map(d=>`<div class="weekday"><b>${esc(d[0])} · ${d[1].length} уроков</b><div class="weekitems">${d[1].map((x,j)=>(j+1)+". "+esc(x)).join("　·　")||"Нет уроков"}</div></div>`).join("");
+
+ document.getElementById("timeSettings").innerHTML=`<label class="field">Начало первого урока <input id="start" type="time" value="${bells.start}"></label><label class="field">Длительность урока, мин <input id="dur" type="number" min="20" max="90" value="${bells.dur}"></label><label class="field">Перемена после 1-го, мин <input id="b1" type="number" min="0" max="60" value="${bells.break1}"></label><label class="field">После 2-го, мин <input id="b2" type="number" min="0" max="60" value="${bells.break2}"></label><label class="field">Остальные перемены, мин <input id="bo" type="number" min="0" max="60" value="${bells.breakOther}"></label>`;
 }
-function showTab(t){tab=t;["today","week","settings","profile"].forEach(x=>document.getElementById(x+"View").hidden=x!==t);document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));if(t==="profile"){document.getElementById("profileName").value=profile.name;document.getElementById("profileClass").value=profile.klass}render();updateNotificationStatus()}
-function saveProfile(){profile={name:document.getElementById("profileName").value.trim().slice(0,30),klass:document.getElementById("profileClass").value};klass=profile.klass;try{localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile));document.getElementById("profileStatus").textContent="Профиль сохранён на этом устройстве."}catch(e){document.getElementById("profileStatus").textContent="Не удалось сохранить профиль."}render()}
-function editDay(){const a=schedule[klass][selected][1],v=prompt("Предметы по одному на строке:",a.join("\n"));if(v===null)return;const n=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(n.length>12)return alert("В одном дне может быть не больше 12 уроков.");schedule[klass][selected][1]=n;persist();render()}
-function addLesson(){if(schedule[klass][selected][1].length>=12)return alert("Максимум 12 уроков в день.");const v=prompt("Название нового урока:");if(v&&v.trim()){schedule[klass][selected][1].push(v.trim().slice(0,80));persist();render()}}
-function deleteLesson(){const a=schedule[klass][selected][1];if(!a.length)return;const x=a[a.length-1];if(confirm('Удалить последний урок "'+x+'"?')){a.pop();persist();render()}}
-function saveTimes(){const start=document.getElementById("start").value,dur=+document.getElementById("dur").value,break1=+document.getElementById("b1").value,break2=+document.getElementById("b2").value,breakOther=+document.getElementById("bo").value;const next={start,dur,break1,break2,breakOther};if(!validBells(next))return alert("Проверь значения времени.");bells=next;persist();render()}
+
+function showTab(t){
+ tab=t;
+ ["today","week","settings","profile"].forEach(x=>document.getElementById(x+"View").hidden=x!==t);
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+ if(t==="profile"){
+  document.getElementById("profileName").value=profile.name;
+  document.getElementById("profileClass").value=profile.klass;
+ }
+ render();
+ updateNotificationStatus();
+}
+
+function saveProfile(){
+ profile={name:document.getElementById("profileName").value.trim().slice(0,30),klass:document.getElementById("profileClass").value};
+ klass=profile.klass;
+ try{
+  localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile));
+  document.getElementById("profileStatus").textContent="Профиль сохранён на этом устройстве.";
+ }catch(e){
+  document.getElementById("profileStatus").textContent="Не удалось сохранить профиль.";
+ }
+ render();
+ syncDeviceData();
+}
+
+function editDay(){
+ const a=schedule[klass][selected][1],v=prompt("Предметы по одному на строке:",a.join("\n"));
+ if(v===null)return;
+ const n=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(n.length>12)return alert("В одном дне может быть не больше 12 уроков.");
+ schedule[klass][selected][1]=n;
+ persist();
+ render();
+}
+function addLesson(){
+ if(schedule[klass][selected][1].length>=12)return alert("Максимум 12 уроков в день.");
+ const v=prompt("Название нового урока:");
+ if(v&&v.trim()){schedule[klass][selected][1].push(v.trim().slice(0,80));persist();render()}
+}
+function deleteLesson(){
+ const a=schedule[klass][selected][1];
+ if(!a.length)return;
+ const x=a[a.length-1];
+ if(confirm('Удалить последний урок "'+x+'"?')){a.pop();persist();render()}
+}
+function saveTimes(){
+ const start=document.getElementById("start").value;
+ const dur=+document.getElementById("dur").value;
+ const break1=+document.getElementById("b1").value;
+ const break2=+document.getElementById("b2").value;
+ const breakOther=+document.getElementById("bo").value;
+ const next={start,dur,break1,break2,breakOther};
+ if(!validBells(next))return alert("Проверь значения времени.");
+ bells=next;
+ persist();
+ render();
+}
 function resetTimes(){bells={...bellDefaults};persist("Стандартное время звонков восстановлено");render()}
-function exportData(){const blob=new Blob([JSON.stringify({schedule,bells},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="school-hub-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function importData(){const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!validSchedule(x.schedule)||!validBells(x.bells))throw Error("bad");if(!confirm("Заменить текущее расписание данными из резервной копии?"))return;schedule=x.schedule;bells=x.bells;persist("Резервная копия импортирована");render()}catch(e){alert("Файл повреждён или имеет неверный формат.")}};r.readAsText(file)};f.click()}
-function resetAll(){if(!confirm("Вернуть исходные расписания и стандартные звонки?"))return;schedule=clone(defaults);bells={...bellDefaults};persist("Исходные данные восстановлены");render()}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify({schedule,bells},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="school-hub-backup.json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(){
+ const f=document.createElement("input");f.type="file";f.accept=".json,application/json";
+ f.onchange=()=>{
+  const file=f.files&&f.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+   try{
+    const x=JSON.parse(r.result);
+    if(!validSchedule(x.schedule)||!validBells(x.bells))throw Error("bad");
+    if(!confirm("Заменить текущее расписание данными из резервной копии?"))return;
+    schedule=x.schedule;bells=x.bells;persist("Резервная копия импортирована");render();
+   }catch(e){alert("Файл повреждён или имеет неверный формат.")}
+  };
+  r.readAsText(file);
+ };
+ f.click();
+}
+function resetAll(){
+ if(!confirm("Вернуть исходные расписания и стандартные звонки?"))return;
+ schedule=clone(defaults);bells={...bellDefaults};persist("Исходные данные восстановлены");render();
+}
+
 async function enableNotifications(){
  try{
-  if(!("serviceWorker"in navigator))return alert("Этот браузер не поддерживает Service Worker.");
-  if(!("Notification"in window))return alert("Этот браузер не поддерживает уведомления.");
-  if(!window.isSecureContext)return alert("Уведомления доступны только через HTTPS.");
-  if(!messaging)return alert("Firebase Messaging не загрузился. Проверь подключение к интернету.");
+  if(!auth||!db||!messaging)throw new Error("Firebase не подключён. Проверь четыре скрипта Firebase в начале файла.");
+  if(!("serviceWorker"in navigator))throw new Error("Браузер не поддерживает Service Worker.");
+  if(!("Notification"in window))throw new Error("Браузер не поддерживает уведомления.");
+  if(!window.isSecureContext)throw new Error("Уведомления доступны только через HTTPS.");
   const supported=await firebase.messaging.isSupported();
-  if(!supported)return alert("Firebase Push не поддерживается этим браузером или режимом запуска. На iPhone открой установленное приложение с главного экрана.");
+  if(!supported)throw new Error("Push не поддерживается этим браузером. На iPhone открой установленное приложение с главного экрана.");
   const permission=await Notification.requestPermission();
-  if(permission!=="granted"){updateNotificationStatus();return alert("Разрешение на уведомления не выдано.")}
+  if(permission!=="granted"){updateNotificationStatus();throw new Error("Разрешение на уведомления не получено.");}
+
+  const credential=await auth.signInAnonymously();
+  const user=credential.user;
+
   swRegistration=await navigator.serviceWorker.register("./sw.js");
   await navigator.serviceWorker.ready;
+
   const token=await messaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:swRegistration});
   if(!token)throw new Error("Firebase не выдал токен устройства.");
+
   messagingToken=token;
+  await db.collection("devices").doc(user.uid).set({
+   uid:user.uid,
+   token:token,
+   className:klass,
+   schedule:schedule,
+   bells:bells,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+
   localStorage.setItem("schoolHubFcmToken",token);
   localStorage.setItem("schoolHubNotificationsV1","on");
   updateNotificationStatus();
-  alert("Устройство подключено к Firebase Push.\n\nТокен устройства:\n"+token+"\n\nСкопируй и сохрани его. Пока сервер рассылки не подключён, фоновые уведомления ещё не отправляются.");
- }catch(e){console.error("Push setup:",e);alert("Не удалось подключить Push: "+(e.message||e))}
+
+  alert("Устройство успешно зарегистрировано!\n\nКласс: "+klass+"\nРасписание и звонки сохранены в Firebase.");
+ }catch(e){
+  console.error("Push registration:",e);
+  alert("Не удалось подключить Push: "+(e.message||e));
+ }
 }
-function disableNotifications(){localStorage.setItem("schoolHubNotificationsV1","off");updateNotificationStatus()}
+
+function disableNotifications(){
+ localStorage.setItem("schoolHubNotificationsV1","off");
+ updateNotificationStatus();
+}
 function updateNotificationStatus(){
- const el=document.getElementById("notifyStatus"),en=document.getElementById("notifyEnable"),dis=document.getElementById("notifyDisable");if(!el)return;
- if(!("Notification"in window)){el.textContent="Этот браузер не поддерживает уведомления.";en.disabled=dis.disabled=true;return}
- if(Notification.permission==="denied"){el.textContent="Разрешение запрещено в настройках браузера.";en.disabled=true;dis.disabled=false;return}
- if(messagingToken&&Notification.permission==="granted"){el.textContent="Устройство зарегистрировано в Firebase. Ожидает подключения сервера рассылки.";en.disabled=true;dis.disabled=false}
- else{el.textContent="Уведомления не подключены.";en.disabled=false;dis.disabled=true}
+ const el=document.getElementById("notifyStatus");
+ const en=document.getElementById("notifyEnable");
+ const dis=document.getElementById("notifyDisable");
+ if(!el)return;
+ if(!("Notification"in window)){
+  el.textContent="Этот браузер не поддерживает уведомления.";
+  en.disabled=dis.disabled=true;
+  return;
+ }
+ if(Notification.permission==="denied"){
+  el.textContent="Разрешение запрещено в настройках браузера.";
+  en.disabled=true;dis.disabled=false;return;
+ }
+ if(messagingToken&&Notification.permission==="granted"&&localStorage.getItem("schoolHubNotificationsV1")==="on"){
+  el.textContent="Устройство зарегистрировано. Расписание синхронизируется с Firebase.";
+  en.disabled=true;dis.disabled=false;
+ }else{
+  el.textContent="Уведомления не подключены.";
+  en.disabled=false;dis.disabled=true;
+ }
 }
+
 document.getElementById("classes").innerHTML=classes.map(c=>`<button class="classbtn" data-c="${c}" onclick="changeClass('${c}')">${c}</button>`).join("");
-function changeClass(c){klass=c;profile.klass=c;try{localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile))}catch(e){}render()}
+function changeClass(c){
+ klass=c;profile.klass=c;
+ try{localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile))}catch(e){}
+ render();
+ syncDeviceData();
+}
 document.getElementById("days").innerHTML=short.map((d,i)=>`<button class="day" onclick="selected=${i};render()">${d}</button>`).join("");
-function updateDate(){const d=new Date(),key=d.toDateString();document.getElementById("today").textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});if(key!==lastDateKey){lastDateKey=key;selected=dayIndex();render()}}
-async function registerServiceWorker(){if(!("serviceWorker"in navigator))return;try{swRegistration=await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready}catch(e){console.error("Service worker:",e)}}
-updateDate();render();updateNotificationStatus();registerServiceWorker();setInterval(()=>{updateDate();if(tab==="today")render()},15000);
+
+function updateDate(){
+ const d=new Date(),key=d.toDateString();
+ document.getElementById("today").textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ if(key!==lastDateKey){lastDateKey=key;selected=dayIndex();render()}
+}
+async function registerServiceWorker(){
+ if(!("serviceWorker"in navigator))return;
+ try{swRegistration=await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready}
+ catch(e){console.error("Service worker:",e)}
+}
+
+updateDate();
+render();
+updateNotificationStatus();
+registerServiceWorker();
+setInterval(()=>{updateDate();if(tab==="today")render()},15000);
 </script>
 </body>
 </html>
