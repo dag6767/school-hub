@@ -1,10 +1,12 @@
 
-const CACHE_NAME = "school-hub-v1";
+const CACHE_NAME = "school-hub-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -48,7 +50,6 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
-
       return fetch(event.request).then(response => {
         if (response.ok) {
           const copy = response.clone();
