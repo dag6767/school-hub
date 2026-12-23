@@ -10,75 +10,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <title>SCHOOL HUB</title>
-
 <style>
-:root{
- color-scheme:dark;
- --bg:#090912;
- --panel:#151522;
- --muted:#9898ad;
- --purple:#9b7bff;
- --line:#29283b;
- --text:#f4f1ff
-}
+:root{color-scheme:dark;--bg:#090912;--muted:#9898ad;--purple:#9b7bff;--line:#29283b;--text:#f4f1ff}
 *{box-sizing:border-box}
-body{
- margin:0;
- background:radial-gradient(circle at 85% 0,#29204d 0,transparent 34%),var(--bg);
- color:var(--text);
- font:15px system-ui,sans-serif;
- min-height:100vh
-}
+body{margin:0;background:radial-gradient(circle at 85% 0,#29204d 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,sans-serif;min-height:100vh}
 main{max-width:620px;margin:auto;padding:20px 15px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .eyebrow{font-size:11px;letter-spacing:2px;color:var(--purple);font-weight:800}
 .title{font-size:29px;font-weight:850;margin:2px 0}
 .muted{color:var(--muted);font-size:12px}
-.card{
- background:linear-gradient(145deg,#191829,#11111d);
- border:1px solid var(--line);
- border-radius:20px;
- padding:15px;
- margin:13px 0;
- box-shadow:0 12px 35px #0003
-}
+.card{background:linear-gradient(145deg,#191829,#11111d);border:1px solid var(--line);border-radius:20px;padding:15px;margin:13px 0;box-shadow:0 12px 35px #0003}
 .classes,.days{display:grid;gap:7px}
 .classes{grid-template-columns:repeat(4,1fr)}
 .days{grid-template-columns:repeat(5,1fr)}
 button,select,input{font:inherit}
-.classbtn,.day,.btn{
- border:1px solid var(--line);
- background:#10101b;
- color:var(--muted);
- padding:11px 5px;
- border-radius:12px;
- font-weight:750;
- cursor:pointer
-}
-.classbtn.active,.day.active,.btn.primary{
- background:var(--purple);
- border-color:var(--purple);
- color:#100c1e
-}
+.classbtn,.day,.btn{border:1px solid var(--line);background:#10101b;color:var(--muted);padding:11px 5px;border-radius:12px;font-weight:750;cursor:pointer}
+.classbtn.active,.day.active,.btn.primary{background:var(--purple);border-color:var(--purple);color:#100c1e}
 h2{font-size:17px;margin:0}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .hero{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hero strong{font-size:23px}
 .hero .big{font-size:31px;color:#cdbdff;font-weight:850}
-.lesson{
- display:grid;
- grid-template-columns:38px 1fr auto;
- gap:10px;
- align-items:center;
- padding:11px 7px;
- border-bottom:1px solid #252438
-}
+.lesson{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:11px 7px;border-bottom:1px solid #252438}
 .lesson:last-child{border:0}
-.num{
- width:32px;height:32px;border-radius:10px;
- background:#28213e;color:#cdbdff;
- display:grid;place-items:center;font-weight:800
-}
+.num{width:32px;height:32px;border-radius:10px;background:#28213e;color:#cdbdff;display:grid;place-items:center;font-weight:800}
 .subject{font-weight:700}
 .time{font-size:11px;color:var(--muted);margin-top:3px}
 .now{background:#211b35;border:1px solid #7756c9;border-radius:13px;margin:5px 0}
@@ -91,543 +46,462 @@ h2{font-size:17px;margin:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .stat{background:#10101b;border:1px solid var(--line);border-radius:14px;padding:12px}
 .stat b{display:block;font-size:18px;margin-top:4px}
-.field{
- display:flex;align-items:center;justify-content:space-between;
- gap:10px;margin:9px 0;color:var(--muted);font-size:13px
-}
-.field input{
- width:100px;background:#0d0d18;color:var(--text);
- border:1px solid var(--line);border-radius:9px;padding:8px
-}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;color:var(--muted);font-size:13px}
+.field input{width:100px;background:#0d0d18;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px}
 .weekday{border-top:1px solid var(--line);padding:10px 0}
 .weekday:first-child{border:0}
 .weekitems{font-size:12px;color:#c8c4d9;line-height:1.65;margin-top:5px}
 .notice{font-size:11px;color:var(--muted);line-height:1.5}
-.empty{padding:20px;text-align:center;color:var(--muted);line-height:1.5}
 .tabs{display:flex;gap:7px;overflow:auto;margin:14px 0}
-.tabs button{white-space:nowrap;transition:.18s ease}
+.tabs button{white-space:nowrap}
 .savehint{font-size:11px;color:#9bd8b0;margin-top:8px}
 .profile-box{display:grid;gap:12px}
-.profile-input{
- width:100%;padding:12px;border:1px solid var(--line);
- border-radius:12px;background:#0d0d18;color:var(--text)
-}
+.status-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#1d3428;color:#a8efbf;font-size:10px;font-weight:800}
+.hero-card{background:radial-gradient(circle at 90% 15%,#4a327b88,transparent 42%),linear-gradient(135deg,#211a36,#11111d);border-color:#49386c}
+.settings-group{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.profile-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d0d18;color:var(--text)}
 .profile-note{font-size:12px;color:var(--muted);line-height:1.5}
-button:focus-visible,input:focus-visible{
- outline:2px solid var(--purple);outline-offset:2px
-}
-@media(max-width:380px){
- .title{font-size:25px}
- .lesson{grid-template-columns:32px 1fr auto;gap:7px}
- .tag{font-size:9px;padding:4px}
-}
+button:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
 </style>
 </head>
-
 <body>
 <main>
-
 <header class="top">
- <div>
-  <div class="eyebrow">SCHOOL HUB · 9 КЛАССЫ</div>
-  <div class="title">Расписание</div>
-  <div class="muted" id="today"></div>
- </div>
- <div class="tag">✦ SCHOOL MODE</div>
+<div>
+<div class="eyebrow">SCHOOL HUB · 9 КЛАССЫ</div>
+<div class="title">Расписание</div>
+<div class="muted" id="today"></div>
+</div>
+<div class="tag">✦ SCHOOL MODE</div>
 </header>
 
-<div class="card">
- <div class="classes" id="classes"></div>
-</div>
+<div class="card"><div class="classes" id="classes"></div></div>
 
 <div class="tabs">
- <button class="btn primary" onclick="showTab('today')">Сегодня</button>
- <button class="btn" onclick="showTab('week')">Неделя</button>
- <button class="btn" onclick="showTab('settings')">Звонки</button>
- <button class="btn" onclick="showTab('profile')">Профиль</button>
+<button class="btn primary" onclick="showTab('today')">Сегодня</button>
+<button class="btn" onclick="showTab('week')">Неделя</button>
+<button class="btn" onclick="showTab('settings')">Звонки</button>
+<button class="btn" onclick="showTab('profile')">Профиль</button>
 </div>
 
 <section id="todayView">
- <div class="card">
-  <div class="hero">
-   <div>
-    <div class="muted">ТЕКУЩИЙ СТАТУС · <span id="classLabel">9А</span></div>
-    <strong id="statusTitle">Проверяем расписание…</strong>
-    <div class="muted" id="statusTime"></div>
-   </div>
-   <div class="big" id="statusIcon">◷</div>
-  </div>
- </div>
+<div class="card hero-card">
+<div class="hero">
+<div>
+<div class="muted">ТВОЁ РАСПИСАНИЕ · <span id="classLabel">9А</span> <span class="status-pill" id="dayAutoLabel">СЕГОДНЯ</span></div>
+<strong id="statusTitle">Проверяем расписание…</strong>
+<div class="muted" id="statusTime"></div>
+</div>
+<div class="big" id="statusIcon">◷</div>
+</div>
+</div>
 
- <div class="card">
-  <div class="days" id="days"></div>
- </div>
+<div class="card"><div class="days" id="days"></div></div>
 
- <div class="card">
-  <div class="head">
-   <h2 id="dayTitle">Понедельник</h2>
-   <span class="muted" id="count"></span>
-  </div>
-  <div id="lessons"></div>
-
-  <div class="actions">
-   <button class="btn primary" onclick="editDay()">✎ Изменить день</button>
-   <button class="btn" onclick="addLesson()">＋ Добавить урок</button>
-   <button class="btn danger" onclick="deleteLesson()">− Удалить последний</button>
-  </div>
-  <div class="savehint" id="savehint">Изменения сохраняются на этом устройстве.</div>
- </div>
+<div class="card">
+<div class="head"><h2 id="dayTitle">Понедельник</h2><span class="muted" id="count"></span></div>
+<div id="lessons"></div>
+<div class="actions">
+<button class="btn primary" onclick="editDay()">✎ Изменить день</button>
+<button class="btn" onclick="addLesson()">＋ Добавить урок</button>
+<button class="btn danger" onclick="deleteLesson()">− Удалить последний</button>
+</div>
+<div class="savehint" id="savehint">Изменения сохраняются на этом устройстве.</div>
+</div>
 </section>
 
 <section id="weekView" hidden>
- <div class="card">
-  <div class="head">
-   <h2>Вся неделя · <span id="weekClass">9А</span></h2>
-  </div>
-  <div id="weekContent"></div>
- </div>
+<div class="card">
+<div class="head"><h2>Вся неделя · <span id="weekClass">9А</span></h2></div>
+<div id="weekContent"></div>
+</div>
 </section>
 
 <section id="settingsView" hidden>
- <div class="card">
-  <div class="head"><h2>Настройка звонков</h2></div>
-  <p class="notice">
-   Уроки для всех классов начинаются по одному расписанию.
-   Изменения применяются сразу и сохраняются на устройстве.
-  </p>
-  <div id="timeSettings"></div>
-  <div class="actions">
-   <button class="btn primary" onclick="saveTimes()">Сохранить звонки</button>
-   <button class="btn" onclick="resetTimes()">Вернуть стандартные</button>
-  </div>
- </div>
+<div class="card">
+<div class="head"><h2>Настройка звонков</h2></div>
+<p class="notice">Уроки для всех классов начинаются по одному расписанию. Изменения применяются сразу и сохраняются на устройстве.</p>
+<div id="timeSettings"></div>
+<div class="actions">
+<button class="btn primary" onclick="saveTimes()">Сохранить звонки</button>
+<button class="btn" onclick="resetTimes()">Вернуть стандартные</button>
+</div>
+<div class="settings-group">
+<h2>Уведомления об уроках</h2>
+<p class="notice">Напомним о начале урока, пока приложение открыто. Разреши уведомления в настройках браузера.</p>
+<div class="actions">
+<button class="btn primary" id="notifyEnable" onclick="enableNotifications()">Включить уведомления</button>
+<button class="btn" id="notifyDisable" onclick="disableNotifications()">Выключить</button>
+</div>
+<p class="notice" id="notifyStatus" aria-live="polite">Уведомления выключены.</p>
+</div>
+</div>
 </section>
 
 <section id="profileView" hidden>
- <div class="card">
-  <div class="head"><h2>Личный кабинет</h2></div>
-  <div class="profile-box">
-   <label>
-    Твоё имя или ник
-    <input class="profile-input" id="profileName" maxlength="30" placeholder="Например, Алекс">
-   </label>
-
-   <label>
-    Мой класс
-    <select class="profile-input" id="profileClass">
-     <option>9А</option>
-     <option>9Б</option>
-     <option>9В</option>
-     <option>9Г</option>
-    </select>
-   </label>
-
-   <div class="actions">
-    <button class="btn primary" onclick="saveProfile()">Сохранить профиль</button>
-   </div>
-
-   <p class="profile-note" id="profileStatus">
-    Профиль хранится только в этом браузере на этом устройстве. Регистрация не требуется.
-   </p>
-  </div>
- </div>
+<div class="card">
+<div class="head"><h2>Личный кабинет</h2></div>
+<div class="profile-box">
+<label>Твоё имя или ник<input class="profile-input" id="profileName" maxlength="30" placeholder="Например, Алекс"></label>
+<label>Мой класс
+<select class="profile-input" id="profileClass">
+<option>9А</option><option>9Б</option><option>9В</option><option>9Г</option>
+</select>
+</label>
+<div class="actions"><button class="btn primary" onclick="saveProfile()">Сохранить профиль</button></div>
+<p class="profile-note" id="profileStatus">Профиль хранится только в этом браузере на этом устройстве. Регистрация не требуется.</p>
+</div>
+</div>
 </section>
 
 <div class="card">
- <div class="grid2">
-  <div class="stat">
-   <span class="muted">Классов</span>
-   <b>4</b>
-  </div>
-  <div class="stat">
-   <span class="muted">Заполнено</span>
-   <b id="filled">4 / 4</b>
-  </div>
- </div>
-
- <div class="actions">
-  <button class="btn" onclick="exportData()">↓ Экспорт расписаний</button>
-  <button class="btn" onclick="importData()">↑ Импорт расписаний</button>
-  <button class="btn danger" onclick="resetAll()">Сбросить всё</button>
- </div>
-
- <p class="notice">
-  Экспорт создаёт резервную копию JSON.
-  Данные в обычном браузере хранятся локально на этом устройстве.
- </p>
+<div class="grid2">
+<div class="stat"><span class="muted">Классов</span><b>4</b></div>
+<div class="stat"><span class="muted">Заполнено</span><b id="filled">4 / 4</b></div>
 </div>
-
+<div class="actions">
+<button class="btn" onclick="exportData()">↓ Экспорт расписаний</button>
+<button class="btn" onclick="importData()">↑ Импорт расписаний</button>
+<button class="btn danger" onclick="resetAll()">Сбросить всё</button>
+</div>
+<p class="notice">Экспорт создаёт резервную копию JSON. Данные в обычном браузере хранятся локально на этом устройстве.</p>
+</div>
 </main>
 
 <script>
 const defaults={
 "9А":[
- ["Понедельник",["Русский язык","Химия","Алгебра","Английский язык","История","Физика"]],
- ["Вторник",["Геометрия","Технология","Русский язык","Физкультура","География","Литература","Родной язык"]],
- ["Среда",["Алгебра","ОБЗР","Физика","Литература","Химия","Английский язык","Информатика"]],
- ["Четверг",["Биология","Алгебра","Физика","Статистика","География","История"]],
- ["Пятница",["Геометрия","Физика","Общество","Физкультура","Русский язык","Биология","Литература"]]
+["Понедельник",["Русский язык","Химия","Алгебра","Английский язык","История","Физика"]],
+["Вторник",["Геометрия","Технология","Русский язык","Физкультура","География","Литература","Родной язык"]],
+["Среда",["Алгебра","ОБЗР","Физика","Литература","Химия","Английский язык","Информатика"]],
+["Четверг",["Биология","Алгебра","Физика","Статистика","География","История"]],
+["Пятница",["Геометрия","Физика","Общество","Физкультура","Русский язык","Биология","Литература"]]
 ],
 "9Б":[
- ["Понедельник",["РОВ","Химия","Русский язык","История","Алгебра","Физика","Английский язык"]],
- ["Вторник",["Русский язык","Физкультура","Технология","Геометрия","География","Физика"]],
- ["Среда",["Английский язык","Алгебра","Литература","Информатика","Физика","Химия","ОБЗР"]],
- ["Четверг",["Алгебра","История","Биология","География","Статистика"]],
- ["Пятница",["Биология","Общество","Русский язык","Физкультура","Литература","Химия"]]
+["Понедельник",["РОВ","Химия","Русский язык","История","Алгебра","Физика","Английский язык"]],
+["Вторник",["Русский язык","Физкультура","Технология","Геометрия","География","Физика"]],
+["Среда",["Английский язык","Алгебра","Литература","Информатика","Физика","Химия","ОБЗР"]],
+["Четверг",["Алгебра","История","Биология","География","Статистика"]],
+["Пятница",["Биология","Общество","Русский язык","Физкультура","Литература","Химия"]]
 ],
 "9В":[
- ["Понедельник",["Английский язык","Русский язык","Физика","Алгебра","Химия","История"]],
- ["Вторник",["Русский язык","Геометрия","Физкультура","Технология","Родной язык","Литература","География"]],
- ["Среда",["Химия","Алгебра","Английский язык","Литература","ОБЗР","Физика","Информатика"]],
- ["Четверг",["История","География","Алгебра","Биология","Статистика","Английский язык"]],
- ["Пятница",["Общество","Геометрия","Биология","Русский язык","Физика","Литература","Физкультура"]]
+["Понедельник",["Английский язык","Русский язык","Физика","Алгебра","Химия","История"]],
+["Вторник",["Русский язык","Геометрия","Физкультура","Технология","Родной язык","Литература","География"]],
+["Среда",["Химия","Алгебра","Английский язык","Литература","ОБЗР","Физика","Информатика"]],
+["Четверг",["История","География","Алгебра","Биология","Статистика","Английский язык"]],
+["Пятница",["Общество","Геометрия","Биология","Русский язык","Физика","Литература","Физкультура"]]
 ],
 "9Г":[
- ["Понедельник",["РОВ","Физика","Русский язык","Иностранный язык","История","Алгебра","Химия"]],
- ["Вторник",["Труд","География","Русский язык","Литература","Геометрия","Физкультура","Родной язык"]],
- ["Среда",["Алгебра","Химия","Литература","Иностранный язык","Информатика","ОБЗР","Физика"]],
- ["Четверг",["Билет в будущее","География","Биология","Алгебра","Иностранный язык","История","Вероятность и статистика"]],
- ["Пятница",["Физика","Геометрия","Физкультура","Обществознание","Русский язык","Литература","Биология"]]
+["Понедельник",["РОВ","Физика","Русский язык","Иностранный язык","История","Алгебра","Химия"]],
+["Вторник",["Труд","География","Русский язык","Литература","Геометрия","Физкультура","Родной язык"]],
+["Среда",["Алгебра","Химия","Литература","Иностранный язык","Информатика","ОБЗР","Физика"]],
+["Четверг",["Билет в будущее","География","Биология","Алгебра","Иностранный язык","История","Вероятность и статистика"]],
+["Пятница",["Физика","Геометрия","Физкультура","Обществознание","Русский язык","Литература","Биология"]]
 ]
 };
 
 let schedule=JSON.parse(JSON.stringify(defaults));
-let klass="9А";
-let selected=0;
-let tab="today";
-
+let klass="9А",selected=0,tab="today";
 let profile={name:"",klass:"9А"};
+let notificationsEnabled=localStorage.getItem("schoolHubNotificationsV1")==="on";
+let lastDateKey="";
 
 try{
- const savedProfile=JSON.parse(localStorage.getItem("schoolHubProfileV1")||"null");
- if(savedProfile&&typeof savedProfile==="object"){
-  profile.name=String(savedProfile.name||"").slice(0,30);
-  if(["9А","9Б","9В","9Г"].includes(savedProfile.klass)){
-   profile.klass=savedProfile.klass;
-  }
-  klass=profile.klass;
- }
+const savedProfile=JSON.parse(localStorage.getItem("schoolHubProfileV1")||"null");
+if(savedProfile&&typeof savedProfile==="object"){
+profile.name=String(savedProfile.name||"").slice(0,30);
+if(["9А","9Б","9В","9Г"].includes(savedProfile.klass))profile.klass=savedProfile.klass;
+klass=profile.klass;
+}
 }catch(e){}
 
-let bellDefaults={
- start:"08:00",
- dur:40,
- break1:5,
- break2:10,
- breakOther:5
-};
+let bellDefaults={start:"08:00",dur:40,break1:5,break2:10,breakOther:5};
 let bells={...bellDefaults};
 
 try{
- let s=JSON.parse(localStorage.getItem("schoolHubFullV2")||"null");
- if(s){
-  if(s.schedule)schedule=s.schedule;
-  if(s.bells)bells=s.bells;
- }
+let s=JSON.parse(localStorage.getItem("schoolHubFullV2")||"null");
+if(s){
+if(s.schedule)schedule=s.schedule;
+if(s.bells)bells=s.bells;
+}
 }catch(e){}
 
 const names=["Понедельник","Вторник","Среда","Четверг","Пятница"];
 const short=["ПН","ВТ","СР","ЧТ","ПТ"];
 
 function persist(msg="✓ Изменения сохранены на этом устройстве"){
- try{
-  localStorage.setItem("schoolHubFullV2",JSON.stringify({schedule,bells}));
-  document.getElementById("savehint").textContent=msg;
- }catch(e){
-  document.getElementById("savehint").textContent="Не удалось сохранить: проверь настройки браузера";
- }
+try{
+localStorage.setItem("schoolHubFullV2",JSON.stringify({schedule,bells}));
+document.getElementById("savehint").textContent=msg;
+}catch(e){
+document.getElementById("savehint").textContent="Не удалось сохранить: проверь настройки браузера";
+}
 }
 
 function toMin(s){
- let [h,m]=s.split(":").map(Number);
- return h*60+m;
+let [h,m]=s.split(":").map(Number);
+return h*60+m;
 }
-
 function fmt(n){
- return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 }
-
 function times(n){
- let t=toMin(bells.start),out=[];
- for(let i=0;i<n;i++){
-  let end=t+Number(bells.dur);
-  out.push([t,end]);
-  t=end+(i===0?Number(bells.break1):i===1?Number(bells.break2):Number(bells.breakOther));
- }
- return out;
+let t=toMin(bells.start),out=[];
+for(let i=0;i<n;i++){
+let end=t+Number(bells.dur);
+out.push([t,end]);
+t=end+(i===0?Number(bells.break1):i===1?Number(bells.break2):Number(bells.breakOther));
 }
-
+return out;
+}
 function dayIndex(){
- let d=(new Date().getDay()+6)%7;
- return d<5?d:0;
+let d=(new Date().getDay()+6)%7;
+return d<5?d:0;
+}
+function syncCurrentDay(){
+const d=new Date(),key=d.toDateString(),idx=dayIndex();
+if(key!==lastDateKey){
+lastDateKey=key;
+selected=idx;
+document.getElementById("today").textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+render();
+}
 }
 
 function render(){
- document.querySelectorAll(".classbtn").forEach(b=>{
-  b.classList.toggle("active",b.dataset.c===klass);
- });
+document.querySelectorAll(".classbtn").forEach(b=>b.classList.toggle("active",b.dataset.c===klass));
+document.querySelectorAll(".day").forEach((b,i)=>b.classList.toggle("active",i===selected));
+document.getElementById("classLabel").textContent=klass;
+document.getElementById("weekClass").textContent=klass;
+document.getElementById("filled").textContent=Object.values(schedule).filter(x=>Array.isArray(x)&&x.every(d=>d[1].length)).length+" / 4";
 
- document.querySelectorAll(".day").forEach((b,i)=>{
-  b.classList.toggle("active",i===selected);
- });
+let subjects=schedule[klass][selected][1];
+let ts=times(subjects.length),now=new Date(),m=now.getHours()*60+now.getMinutes(),today=(now.getDay()+6)%7;
+let active=-1,next=-1;
 
- document.getElementById("classLabel").textContent=klass;
- document.getElementById("weekClass").textContent=klass;
+if(today===selected){
+ts.forEach((t,i)=>{
+if(m>=t[0]&&m<t[1])active=i;
+if(next<0&&m<t[0])next=i;
+});
+}
 
- document.getElementById("filled").textContent=
-  Object.values(schedule).filter(x=>Array.isArray(x)&&x.every(d=>d[1].length)).length+" / 4";
+let st=active>=0?"Сейчас урок: "+subjects[active]:next>=0?"Следующий урок: "+subjects[next]:(today===selected?"Уроки закончились":"Выбранный день");
+document.getElementById("statusTitle").textContent=st;
+document.getElementById("statusTime").textContent=active>=0?fmt(ts[active][0])+"–"+fmt(ts[active][1]):next>=0?"Начало в "+fmt(ts[next][0]):"Выбран класс "+klass;
+document.getElementById("statusIcon").textContent=active>=0?"●":"◷";
+document.getElementById("dayAutoLabel").textContent=selected===dayIndex()?"СЕГОДНЯ":"ДРУГОЙ ДЕНЬ";
 
- let subjects=schedule[klass][selected][1];
- let ts=times(subjects.length);
- let now=new Date();
- let m=now.getHours()*60+now.getMinutes();
- let today=(now.getDay()+6)%7;
- let active=-1,next=-1;
+document.getElementById("dayTitle").textContent=names[selected];
+document.getElementById("count").textContent=subjects.length+" уроков";
+document.getElementById("lessons").innerHTML=subjects.map((s,i)=>`<div class="lesson ${i===active?'now':''}"><div class="num">${i+1}</div><div><div class="subject">${esc(s)}</div><div class="time">${fmt(ts[i][0])} – ${fmt(ts[i][1])}</div></div>${i===active?'<span class="tag">СЕЙЧАС</span>':i===next?'<span class="tag">ДАЛЕЕ</span>':''}</div>`).join("");
 
- if(today===selected){
-  ts.forEach((t,i)=>{
-   if(m>=t[0]&&m<t[1])active=i;
-   if(next<0&&m<t[0])next=i;
-  });
- }
+document.getElementById("weekContent").innerHTML=schedule[klass].map(d=>`<div class="weekday"><b>${d[0]} · ${d[1].length} уроков</b><div class="weekitems">${d[1].map((x,j)=>(j+1)+". "+esc(x)).join("　·　")}</div></div>`).join("");
 
- let st=active>=0
-  ?"Сейчас урок: "+subjects[active]
-  :next>=0
-  ?"Следующий урок: "+subjects[next]
-  :(today===selected?"Уроки закончились":"Выбранный день");
-
- document.getElementById("statusTitle").textContent=st;
-
- document.getElementById("statusTime").textContent=
-  active>=0
-  ?fmt(ts[active][0])+"–"+fmt(ts[active][1])
-  :next>=0
-  ?"Начало в "+fmt(ts[next][0])
-  :"Выбран класс "+klass;
-
- document.getElementById("statusIcon").textContent=active>=0?"●":"◷";
- document.getElementById("dayTitle").textContent=names[selected];
- document.getElementById("count").textContent=subjects.length+" уроков";
-
- document.getElementById("lessons").innerHTML=subjects.map((s,i)=>
-  `<div class="lesson ${i===active?'now':''}">
-   <div class="num">${i+1}</div>
-   <div>
-    <div class="subject">${esc(s)}</div>
-    <div class="time">${fmt(ts[i][0])} – ${fmt(ts[i][1])}</div>
-   </div>
-   ${i===active?'<span class="tag">СЕЙЧАС</span>':i===next?'<span class="tag">ДАЛЕЕ</span>':''}
-  </div>`
- ).join("");
-
- document.getElementById("weekContent").innerHTML=schedule[klass].map((d,i)=>
-  `<div class="weekday">
-   <b>${d[0]} · ${d[1].length} уроков</b>
-   <div class="weekitems">
-    ${d[1].map((x,j)=>(j+1)+". "+esc(x)).join("　·　")}
-   </div>
-  </div>`
- ).join("");
-
- document.getElementById("timeSettings").innerHTML=`
-  <label class="field">Начало первого урока
-   <input id="start" type="time" value="${bells.start}">
-  </label>
-  <label class="field">Длительность урока, мин
-   <input id="dur" type="number" min="20" max="90" value="${bells.dur}">
-  </label>
-  <label class="field">Перемена после 1-го, мин
-   <input id="b1" type="number" min="0" max="60" value="${bells.break1}">
-  </label>
-  <label class="field">После 2-го, мин
-   <input id="b2" type="number" min="0" max="60" value="${bells.break2}">
-  </label>
-  <label class="field">Остальные перемены, мин
-   <input id="bo" type="number" min="0" max="60" value="${bells.breakOther}">
-  </label>`;
+document.getElementById("timeSettings").innerHTML=`<label class="field">Начало первого урока <input id="start" type="time" value="${bells.start}"></label><label class="field">Длительность урока, мин <input id="dur" type="number" min="20" max="90" value="${bells.dur}"></label><label class="field">Перемена после 1-го, мин <input id="b1" type="number" min="0" max="60" value="${bells.break1}"></label><label class="field">После 2-го, мин <input id="b2" type="number" min="0" max="60" value="${bells.break2}"></label><label class="field">Остальные перемены, мин <input id="bo" type="number" min="0" max="60" value="${bells.breakOther}"></label>`;
 }
 
 function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 function showTab(t){
- tab=t;
- ["today","week","settings","profile"].forEach(x=>{
-  document.getElementById(x+"View").hidden=x!==t;
- });
+tab=t;
+["today","week","settings","profile"].forEach(x=>document.getElementById(x+"View").hidden=x!==t);
+document.querySelectorAll(".tabs .btn").forEach((b,i)=>b.classList.toggle("primary",["today","week","settings","profile"][i]===t));
+if(t==="profile"){
+document.getElementById("profileName").value=profile.name;
+document.getElementById("profileClass").value=profile.klass;
+}
+render();
+}
 
- document.querySelectorAll(".tabs .btn").forEach((b,i)=>{
-  b.classList.toggle("primary",["today","week","settings","profile"][i]===t);
- });
+function updateNotificationStatus(){
+const el=document.getElementById("notifyStatus"),enable=document.getElementById("notifyEnable"),disable=document.getElementById("notifyDisable");
+if(!el)return;
+const supported=("Notification" in window);
+if(!supported){
+el.textContent="Этот браузер не поддерживает уведомления.";
+return;
+}
+if(Notification.permission==="denied"){
+el.textContent="Уведомления запрещены в настройках браузера. Разреши их для этого сайта.";
+}else if(notificationsEnabled&&Notification.permission==="granted"){
+el.textContent="Уведомления включены. Напоминания работают, пока приложение открыто.";
+}else{
+el.textContent="Уведомления выключены.";
+}
+if(enable)enable.disabled=notificationsEnabled&&Notification.permission==="granted";
+if(disable)disable.disabled=!notificationsEnabled;
+}
 
- if(t==="profile"){
-  document.getElementById("profileName").value=profile.name;
-  document.getElementById("profileClass").value=profile.klass;
- }
- render();
+async function enableNotifications(){
+if(!("Notification" in window)){
+alert("Этот браузер не поддерживает уведомления.");
+return;
+}
+try{
+const permission=await Notification.requestPermission();
+if(permission==="granted"){
+notificationsEnabled=true;
+localStorage.setItem("schoolHubNotificationsV1","on");
+updateNotificationStatus();
+new Notification("SCHOOL HUB",{body:"Уведомления о начале уроков включены."});
+}else{
+updateNotificationStatus();
+alert("Разреши уведомления для SCHOOL HUB в настройках браузера.");
+}
+}catch(e){
+alert("Не удалось включить уведомления в этом браузере.");
+}
+}
+
+function disableNotifications(){
+notificationsEnabled=false;
+localStorage.setItem("schoolHubNotificationsV1","off");
+updateNotificationStatus();
+}
+
+function checkLessonNotifications(){
+if(!notificationsEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
+const now=new Date(),idx=(now.getDay()+6)%7;
+if(idx<0||idx>4)return;
+const subjects=schedule[klass]?.[idx]?.[1]||[];
+const ts=times(subjects.length),minute=now.getHours()*60+now.getMinutes();
+ts.forEach((t,i)=>{
+if(minute===t[0]){
+const key=now.toDateString()+"|"+klass+"|"+i;
+if(localStorage.getItem("schoolHubLastNoticeV1")===key)return;
+localStorage.setItem("schoolHubLastNoticeV1",key);
+new Notification("SCHOOL HUB · Скоро урок",{body:(i+1)+"-й урок: "+subjects[i]+". Начало в "+fmt(t[0])+".",tag:"schoolhub-lesson-"+i});
+}
+});
 }
 
 function saveProfile(){
- const name=document.getElementById("profileName").value.trim().slice(0,30);
- const c=document.getElementById("profileClass").value;
-
- profile={name,klass:c};
- klass=c;
-
- try{
-  localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile));
-  document.getElementById("profileStatus").textContent="Профиль сохранён на этом устройстве.";
- }catch(e){
-  document.getElementById("profileStatus").textContent="Не удалось сохранить профиль в браузере.";
- }
-
- render();
+const name=document.getElementById("profileName").value.trim().slice(0,30);
+const c=document.getElementById("profileClass").value;
+profile={name,klass:c};
+klass=c;
+try{
+localStorage.setItem("schoolHubProfileV1",JSON.stringify(profile));
+document.getElementById("profileStatus").textContent="Профиль сохранён на этом устройстве.";
+}catch(e){
+document.getElementById("profileStatus").textContent="Не удалось сохранить профиль в браузере.";
+}
+render();
 }
 
 function editDay(){
- let a=schedule[klass][selected][1];
- let v=prompt("Предметы по одному на строке:",a.join("\n"));
- if(v===null)return;
-
- let n=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-
- if(!n.length)return alert("Нужен хотя бы один урок.");
-
- schedule[klass][selected][1]=n;
- persist();
- render();
+let a=schedule[klass][selected][1],v=prompt("Предметы по одному на строке:",a.join("\n"));
+if(v===null)return;
+let n=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+if(!n.length)return alert("Нужен хотя бы один урок.");
+schedule[klass][selected][1]=n;
+persist();
+render();
 }
 
 function addLesson(){
- let v=prompt("Название нового урока:");
- if(v&&v.trim()){
-  schedule[klass][selected][1].push(v.trim());
-  persist();
-  render();
- }
+let v=prompt("Название нового урока:");
+if(v&&v.trim()){
+schedule[klass][selected][1].push(v.trim());
+persist();
+render();
+}
 }
 
 function deleteLesson(){
- let a=schedule[klass][selected][1];
- if(!a.length)return;
-
- let x=a[a.length-1];
-
- if(confirm('Удалить последний урок "'+x+'"?')){
-  a.pop();
-  persist();
-  render();
- }
+let a=schedule[klass][selected][1];
+if(!a.length)return;
+let x=a[a.length-1];
+if(confirm('Удалить последний урок "'+x+'"?')){
+a.pop();
+persist();
+render();
+}
 }
 
 function saveTimes(){
- let start=document.getElementById("start").value;
- let dur=+document.getElementById("dur").value;
- let b1=+document.getElementById("b1").value;
- let b2=+document.getElementById("b2").value;
- let bo=+document.getElementById("bo").value;
-
- if(!start||dur<20||dur>90||[b1,b2,bo].some(x=>x<0||x>60)){
-  alert("Проверь значения времени.");
-  return;
- }
-
- bells={start,dur,break1:b1,break2:b2,breakOther:bo};
- persist();
- render();
+let start=document.getElementById("start").value,dur=+document.getElementById("dur").value,b1=+document.getElementById("b1").value,b2=+document.getElementById("b2").value,bo=+document.getElementById("bo").value;
+if(!start||dur<20||dur>90||[b1,b2,bo].some(x=>x<0||x>60)){
+alert("Проверь значения времени.");
+return;
+}
+bells={start,dur,break1:b1,break2:b2,breakOther:bo};
+persist();
+render();
 }
 
 function resetTimes(){
- bells={...bellDefaults};
- persist("Стандартное время звонков восстановлено");
- render();
+bells={...bellDefaults};
+persist("Стандартное время звонков восстановлено");
+render();
 }
 
 function exportData(){
- let blob=new Blob([JSON.stringify({schedule,bells},null,2)],{type:"application/json"});
- let a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="school-hub-backup.json";
- a.click();
- URL.revokeObjectURL(a.href);
+let blob=new Blob([JSON.stringify({schedule,bells},null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="school-hub-backup.json";
+a.click();
+URL.revokeObjectURL(a.href);
 }
 
 function importData(){
- let f=document.createElement("input");
- f.type="file";
- f.accept=".json,application/json";
-
- f.onchange=()=>{
-  let file=f.files[0];
-  if(!file)return;
-
-  let r=new FileReader();
-
-  r.onload=()=>{
-   try{
-    let x=JSON.parse(r.result);
-    if(!x.schedule||!x.bells)throw 0;
-
-    schedule=x.schedule;
-    bells=x.bells;
-    persist("Резервная копия импортирована");
-    render();
-   }catch(e){
-    alert("Не удалось прочитать резервную копию.");
-   }
-  };
-
-  r.readAsText(file);
- };
-
- f.click();
+let f=document.createElement("input");
+f.type="file";
+f.accept=".json,application/json";
+f.onchange=()=>{
+let file=f.files[0];
+if(!file)return;
+let r=new FileReader();
+r.onload=()=>{
+try{
+let x=JSON.parse(r.result);
+if(!x.schedule||!x.bells)throw 0;
+schedule=x.schedule;
+bells=x.bells;
+persist("Резервная копия импортирована");
+render();
+}catch(e){
+alert("Не удалось прочитать резервную копию.");
+}
+};
+r.readAsText(file);
+};
+f.click();
 }
 
 function resetAll(){
- if(!confirm("Вернуть исходные расписания и стандартные звонки?"))return;
-
- schedule=JSON.parse(JSON.stringify(defaults));
- bells={...bellDefaults};
- persist("Исходные данные восстановлены");
- render();
+if(!confirm("Вернуть исходные расписания и стандартные звонки?"))return;
+schedule=JSON.parse(JSON.stringify(defaults));
+bells={...bellDefaults};
+persist("Исходные данные восстановлены");
+render();
 }
 
-document.getElementById("classes").innerHTML=["9А","9Б","9В","9Г"].map(c=>
- `<button class="classbtn" data-c="${c}"
- onclick="klass='${c}';profile.klass=klass;try{localStorage.setItem('schoolHubProfileV1',JSON.stringify(profile))}catch(e){};render()">${c}</button>`
-).join("");
+document.getElementById("classes").innerHTML=["9А","9Б","9В","9Г"].map(c=>`<button class="classbtn" data-c="${c}" onclick="klass='${c}';profile.klass=klass;try{localStorage.setItem('schoolHubProfileV1',JSON.stringify(profile))}catch(e){};render()">${c}</button>`).join("");
 
-document.getElementById("days").innerHTML=short.map((d,i)=>
- `<button class="day" onclick="selected=${i};render()">${d}</button>`
-).join("");
+document.getElementById("days").innerHTML=short.map((d,i)=>`<button class="day" onclick="selected=${i};render()">${d}</button>`).join("");
 
 let now=new Date();
-
-document.getElementById("today").textContent=
- now.toLocaleDateString("ru-RU",{
-  weekday:"long",
-  day:"numeric",
-  month:"long"
- });
-
+document.getElementById("today").textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
 selected=dayIndex();
 render();
+updateNotificationStatus();
+
+setInterval(()=>{
+syncCurrentDay();
+checkLessonNotifications();
+if(tab==="today")render();
+},15000);
 
 if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js")
-   .catch(error=>console.error("Ошибка PWA:",error));
- });
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Ошибка PWA:",error));
+});
 }
 </script>
 </body>
 </html>
- 
