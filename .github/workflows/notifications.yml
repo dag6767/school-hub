@@ -1,23 +1,25 @@
-name: School Hub Notifications
+name: SCHOOL HUB Push Notifications
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  notifications:
+  send:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check notification workflow
-        run: |
-          echo "SCHOOL HUB notification workflow started"
-          echo "Time: $(date -u)"
-          echo "Firebase sender will be configured next"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install firebase-admin
+
+      - name: Send notifications
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node send-notifications.js
