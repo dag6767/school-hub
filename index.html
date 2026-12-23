@@ -371,6 +371,26 @@ updateNotificationStatus();
 }
 
 function checkLessonNotifications(){
+async function enableNotifications(){
+ if(!("Notification" in window)){
+ alert("Этот браузер не поддерживает уведомления");
+ return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if(permission === "granted"){
+    notificationsEnabled = true;
+    localStorage.setItem("schoolHubNotificationsV1","true");
+
+    const status = document.getElementById("notificationStatus");
+    if(status) status.textContent = "✅ Уведомления включены";
+
+    alert("Уведомления включены!");
+  } else {
+    alert("Разреши уведомления для SCHOOL HUB в настройках браузера.");
+  }
+}
 if(!notificationsEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
 const now=new Date(),idx=(now.getDay()+6)%7;
 if(idx<0||idx>4)return;
