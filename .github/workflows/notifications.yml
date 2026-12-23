@@ -1,0 +1,23 @@
+name: School Hub Notifications
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notifications:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check notification workflow
+        run: |
+          echo "SCHOOL HUB notification workflow started"
+          echo "Time: $(date -u)"
+          echo "Firebase sender will be configured next"
