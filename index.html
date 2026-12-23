@@ -257,10 +257,14 @@ try{
 function firestoreSafeSchedule(source){
  const result={};
  for(const className of classes){
-  result[className]=source[className].map(day=>({
-   dayName:day[0],
-   subjects:day[1]
-  }));
+  result[className]={};
+  source[className].forEach((day,dayIndex)=>{
+   const dayData={dayName:String(day[0]||""),subjectCount:day[1].length};
+   day[1].forEach((subject,subjectIndex)=>{
+    dayData["subject"+subjectIndex]=String(subject);
+   });
+   result[className]["day"+dayIndex]=dayData;
+  });
  }
  return result;
 }
